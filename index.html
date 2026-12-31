@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的吉卜力宇宙｜吉卜力人格測試</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* 暖羊皮紙配色變數 */
+    :root {
+      --ink: #34483b;
+      --moss: #617c65;
+      --sage: #a9b99c;
+      --cream: #f6f2e8;
+      --paper: #fffdf7;
+      --gold: #c5a66b;
+      --muted: #7b8579;
+      --line: #e5e1d5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-rounded, "Noto Sans TC", system-ui, sans-serif;
+      background-color: var(--cream);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+    .font-serif-title {
+      font-family: Georgia, "Noto Serif TC", serif;
+    }
+    .hero-header {
+      background: linear-gradient(130deg, #e6eadc, #f8f2e4 60%, #e8e2d1);
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      letter-spacing: 0.18em;
+      font-size: 11px;
+      color: var(--moss);
+      font-weight: 700;
+    }
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 8px 26px rgba(52, 72, 59, 0.04);
+    }
+    .poster-card {
+      aspect-ratio: 2 / 3;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .poster-card:hover { transform: translateY(-3px); }
+    .wrapped-card {
+      background: #121212;
+      color: #f5f5f5;
+    }
+    .wrapped-progress {
+      background: linear-gradient(90deg, #b8ff2c 0%, #72f542 100%);
+      box-shadow: 0 0 12px rgba(184, 255, 44, 0.45);
+    }
+    .unwatched-gray {
+      filter: grayscale(100%) brightness(0.45);
+      opacity: 0.72;
+    }
+    .btn-moss {
+      background: var(--moss);
+      color: #ffffff;
+    }
+    .btn-moss:hover { opacity: 0.92; }
+    .btn-soft {
+      background: #e8ecdf;
+      color: var(--ink);
+    }
+    .btn-soft:hover { background: #dde3d1; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .btn-ghost:hover { background: #f3f0e6; }
+    .chip {
+      background: #f0f0e8;
+      color: var(--ink);
+      border: 1px solid transparent;
+    }
+    .chip.active {
+      background: var(--moss);
+      color: #ffffff;
+    }
+    dialog {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      max-width: 520px;
+      width: calc(100% - 30px);
+      padding: 22px;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 18px 42px rgba(36, 51, 41, 0.18);
+    }
+    dialog::backdrop {
+      background: rgba(36, 51, 41, 0.53);
+    }
+    /* 作品年表時間軸樣式 */
+    .timeline {
+      border-left: 2px solid #d8dfd1;
+      margin: 12px 0 0 8px;
+      padding-left: 20px;
+    }
+    .timeline-event {
+      position: relative;
+      padding: 0 0 14px;
+    }
+    .timeline-event:last-child {
+      padding-bottom: 0;
+    }
+    .timeline-event::before {
+      content: "";
+      position: absolute;
+      left: -26px;
+      top: 6px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--moss);
+      border: 2px solid var(--paper);
+      box-shadow: 0 0 0 1px var(--moss);
+    }
+    .timeline-event.is-short::before {
+      background: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+  </style>
+  <!-- 若使用本機 Python 打包腳本轉 Base64，可在此注入 window.EMBEDDED_POSTERS = { "1": "data:image/jpeg;base64,...", ... }; -->
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- 頁首 Hero 區塊 -->
+  <header class="hero-header px-4 py-6 sm:py-8">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="eyebrow mb-1">A LITTLE JOURNEY THROUGH GHIBLI WORLDS</div>
+        <h1 class="font-serif-title text-3xl sm:text-5xl font-medium text-[#34483b] tracking-wide">
+          我的吉卜力宇宙
+        </h1>
+        <p class="text-xs sm:text-sm text-[#68776b] mt-2">
+          勾選你看過的作品，拼出專屬吉卜力靈魂與全片單圖鑑 ·
+          <span id="poster-mode-badge" class="text-[#617c65] font-medium">色票備援</span>
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+        <span class="px-3.5 py-1.5 rounded-full bg-[#fffdf7] border border-[#e5e1d5] font-medium">
+          已看 <strong id="header-watched" class="text-[#617c65]">0</strong> / <strong id="header-total">26</strong>
+        </span>
+        <span class="px-3.5 py-1.5 rounded-full bg-[#fffdf7] border border-[#e5e1d5] font-medium">
+          ★ 最愛 <strong id="header-fav" class="text-[#c5a66b]">0</strong>
+        </span>
+        <button id="btn-open-add-movie" type="button" class="btn-soft px-4 py-1.5 rounded-full font-medium transition">
+          + 加入作品
+        </button>
+        <button id="btn-jump-result" type="button" class="btn-moss px-4 py-1.5 rounded-full font-medium transition">
+          看分析 ↓
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- 你的吉卜力旅程統計面板 -->
+    <section class="panel p-4 sm:p-6">
+      <h2 class="font-serif-title text-xl sm:text-2xl font-medium">你的吉卜力旅程</h2>
+      <p class="text-xs text-[#7b8579] mt-1 mb-4">勾選看過的作品，讓你的專屬吉卜力宇宙逐漸完整。</p>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-[#f2f3eb] rounded-2xl p-4">
+          <div id="journey-watched" class="text-2xl sm:text-3xl font-semibold text-[#617c65]">0</div>
+          <div class="text-xs text-[#7b8579] mt-1">看過作品</div>
+        </div>
+        <div class="bg-[#f2f3eb] rounded-2xl p-4">
+          <div class="flex items-baseline flex-wrap gap-1.5">
+            <span id="journey-rate" class="text-2xl sm:text-3xl font-semibold text-[#617c65]">0%</span>
+            <span id="journey-rate-detail" class="text-xs font-medium text-[#7b8579]">0部/26部</span>
+          </div>
+          <div class="text-xs text-[#7b8579] mt-1">作品完成率</div>
+        </div>
+        <div class="bg-[#f2f3eb] rounded-2xl p-4">
+          <div id="journey-fav" class="text-2xl sm:text-3xl font-semibold text-[#617c65]">0</div>
+          <div class="text-xs text-[#7b8579] mt-1">收藏最愛</div>
+        </div>
+        <div class="bg-[#f2f3eb] rounded-2xl p-4">
+          <div id="journey-director" class="text-xl sm:text-2xl font-semibold text-[#617c65] truncate">—</div>
+          <div class="text-xs text-[#7b8579] mt-1">最常看的導演</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 工具列與篩選區塊 -->
+    <section class="panel p-4 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row gap-3 justify-between">
+        <input
+          id="search-input"
+          type="text"
+          placeholder="搜尋片名、英文片名、導演、分類或年份..."
+          class="w-full sm:flex-1 sm:max-w-md px-4 py-2 rounded-full border border-[#e5e1d5] bg-white focus:outline-none focus:ring-2 focus:ring-[#617c65]/35 text-sm"
+        />
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="kind-filter" class="px-3.5 py-1.5 text-xs rounded-full border border-[#e5e1d5] bg-white text-[#34483b]">
+            <option value="">全部類別</option>
+            <option value="長篇動畫">長篇動畫</option>
+            <option value="其他影像作品">其他影像作品</option>
+          </select>
+          <label class="btn-moss px-3.5 py-1.5 text-xs rounded-full font-medium cursor-pointer transition">
+            批次載入海報
+            <input id="input-local-posters" type="file" accept="image/*" multiple class="hidden" />
+          </label>
+          <button id="btn-toggle-poster" type="button" class="btn-soft px-3.5 py-1.5 text-xs rounded-full transition">海報圖：開</button>
+          <button id="btn-select-all" type="button" class="btn-soft px-3.5 py-1.5 text-xs rounded-full transition">全選</button>
+          <button id="btn-clear-all" type="button" class="btn-ghost px-3.5 py-1.5 text-xs rounded-full hover:text-red-700 transition">清空重選</button>
+        </div>
+      </div>
+
+      <!-- 狀態篩選 -->
+      <div class="flex flex-wrap items-center gap-2 text-xs" id="status-filter">
+        <span class="text-[#7b8579] mr-1">狀態：</span>
+        <button type="button" data-status="all" class="status-btn chip active px-3 py-1.5 rounded-full font-medium transition">全部</button>
+        <button type="button" data-status="watched" class="status-btn chip px-3 py-1.5 rounded-full transition">已看</button>
+        <button type="button" data-status="fav" class="status-btn chip px-3 py-1.5 rounded-full transition">★ 最愛</button>
+        <button type="button" data-status="want" class="status-btn chip px-3 py-1.5 rounded-full transition">待看</button>
+        <button type="button" data-status="unwatched" class="status-btn chip px-3 py-1.5 rounded-full transition">未看</button>
+      </div>
+
+      <!-- 導演動態篩選列 -->
+      <div class="flex flex-wrap items-center gap-2 text-xs" id="director-filter">
+        <span class="text-[#7b8579] mr-1">導演：</span>
+      </div>
+
+      <!-- 紀錄管理（CSV / JSON 匯出匯入） -->
+      <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-[#e5e1d5] text-xs">
+        <span class="text-[#7b8579] mr-1">紀錄管理：</span>
+        <button id="btn-export-csv" type="button" class="btn-moss px-3.5 py-1.5 rounded-full font-medium transition">匯出 Excel 清單（CSV）</button>
+        <button id="btn-export-json" type="button" class="btn-soft px-3.5 py-1.5 rounded-full transition">匯出 JSON 備份</button>
+        <label class="btn-ghost px-3.5 py-1.5 rounded-full cursor-pointer transition">
+          匯入紀錄（JSON）
+          <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+
+      <!-- 免登入跨裝置同步碼 -->
+      <div class="pt-3 border-t border-[#e5e1d5] space-y-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[#7b8579] mr-1">同步碼（免登入）：</span>
+          <button id="btn-copy-sync-code" type="button" class="btn-moss px-3.5 py-1.5 rounded-full font-medium transition">複製同步碼</button>
+          <button id="btn-copy-sync-url" type="button" class="btn-soft px-3.5 py-1.5 rounded-full transition">複製專屬同步網址</button>
+          <span class="text-[#7b8579]">（換裝置或清快取前可先備份）</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            id="input-sync-code"
+            type="text"
+            placeholder="貼上其他裝置的同步碼..."
+            class="flex-1 min-w-[200px] px-3.5 py-1.5 rounded-full border border-[#e5e1d5] bg-white focus:outline-none focus:ring-2 focus:ring-[#617c65]/35"
+          />
+          <button id="btn-apply-sync-code" type="button" class="btn-ghost px-3.5 py-1.5 rounded-full font-medium transition">載入同步碼</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 作品卡片網格 -->
+    <section class="panel p-4 sm:p-6">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+        <div>
+          <h2 class="font-serif-title text-xl sm:text-2xl font-medium">01 / 作品收藏（依年代排序）</h2>
+          <p class="text-xs text-[#7b8579] mt-1">點一下勾選「已看」，右上角可標記「待看」或「★ 最愛」；也可隨時「+ 加入作品」。</p>
+        </div>
+        <span id="grid-count" class="text-xs text-[#7b8579]">顯示 26 / 26 部</span>
+      </div>
+      <div id="movie-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+    </section>
+
+    <!-- 人格分析與 Wrapped 圖鑑匯出區 -->
+    <section id="result-section" class="panel p-4 sm:p-6 space-y-6">
+      <div>
+        <h2 class="font-serif-title text-xl sm:text-2xl font-medium">02 / 我的吉卜力人格與全片單圖鑑</h2>
+        <p class="text-xs text-[#7b8579] mt-1">依照你的觀影選擇與最愛標記，即時生成專屬分析。</p>
+      </div>
+
+      <!-- 未滿 3 部鎖定狀態 -->
+      <div id="result-locked" class="bg-[#f6f2e8] border border-dashed border-[#c9cbbd] rounded-2xl p-8 text-center">
+        <p class="font-serif-title text-lg font-medium text-[#617c65] mb-1">再勾選 <span id="remain-count">3</span> 部作品即可解鎖專屬人格卡</p>
+        <p class="text-sm text-[#7b8579]">點擊上方任一部電影卡片即可記錄觀看狀態</p>
+      </div>
+
+      <!-- 解鎖後分析內容 -->
+      <div id="result-unlocked" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex rounded-full bg-[#f0f0e8] p-1 text-xs sm:text-sm">
+            <button type="button" data-card-tab="personality" class="card-tab-btn px-4 py-1.5 rounded-full bg-[#617c65] text-white font-medium transition">經典羊皮紙人格卡</button>
+            <button type="button" data-card-tab="wrapped" class="card-tab-btn px-4 py-1.5 rounded-full text-[#34483b] transition">Ghibli Wrapped 全片單圖鑑</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-download-card" type="button" class="btn-moss px-4 py-2 rounded-full text-sm font-medium transition shadow-sm">
+              📥 下載目前圖卡 (PNG)
+            </button>
+            <button id="btn-copy-text" type="button" class="btn-soft px-4 py-2 rounded-full text-sm font-medium transition">
+              📋 複製分享文案
+            </button>
+          </div>
+        </div>
+
+        <!-- 模式一：經典羊皮紙人格卡 -->
+        <div id="panel-personality" class="flex justify-center">
+          <div id="export-personality" class="w-full max-w-xl border border-[#d8dfd1] rounded-3xl p-6 sm:p-8 shadow-md space-y-5 relative overflow-hidden" style="background: linear-gradient(145deg, #e5ebdd, #f7edda);">
+            <div class="flex items-start justify-between border-b border-[#d4d8c9] pb-4">
+              <div>
+                <p class="eyebrow mb-1">YOUR GHIBLI TYPE</p>
+                <h3 id="persona-title" class="font-serif-title text-2xl sm:text-3xl font-medium text-[#34483b]">—</h3>
+                <p id="persona-subtitle" class="text-sm text-[#617c65] font-medium mt-1">—</p>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-[#7b8579]">完成度</div>
+                <div id="persona-rate" class="font-serif-title text-2xl font-medium text-[#617c65]">0%</div>
+                <div id="persona-rate-detail" class="text-[11px] font-medium text-[#7b8579]">0部/26部</div>
+              </div>
+            </div>
+
+            <p id="persona-desc" class="text-sm leading-relaxed text-[#4f5d52]">—</p>
+
+            <div class="grid grid-cols-2 gap-3 text-sm">
+              <div class="bg-[#fffdf7]/85 border border-[#e5e1d5] rounded-2xl p-3">
+                <div class="text-xs text-[#7b8579]">本命導演</div>
+                <div id="persona-director" class="font-bold text-[#34483b] mt-0.5">—</div>
+              </div>
+              <div class="bg-[#fffdf7]/85 border border-[#e5e1d5] rounded-2xl p-3">
+                <div class="text-xs text-[#7b8579]">已看 / 最愛</div>
+                <div id="persona-counts" class="font-bold text-[#34483b] mt-0.5">—</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-xs text-[#7b8579] mb-2">你的吉卜力代表作</div>
+              <div id="persona-favs" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="space-y-2 pt-3 border-t border-[#d4d8c9]">
+              <div class="text-xs font-medium text-[#7b8579]">吉卜力類型 DNA</div>
+              <div id="persona-dna" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 模式二：深色 Ghibli Wrapped 全片單圖鑑 -->
+        <div id="panel-wrapped" class="hidden space-y-4">
+          <div class="flex justify-center gap-2 text-xs">
+            <button type="button" data-wrapped-scope="all" class="wrapped-scope-btn px-3.5 py-1.5 rounded-full bg-[#121212] text-[#b8ff2c] font-medium">全部片單</button>
+            <button type="button" data-wrapped-scope="miyazaki" class="wrapped-scope-btn px-3.5 py-1.5 rounded-full bg-white border border-[#e5e1d5]">只看宮崎駿</button>
+          </div>
+          <div class="flex justify-center">
+            <div id="export-wrapped" class="wrapped-card w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] text-neutral-400 tracking-wider">我的吉卜力多重宇宙</p>
+                  <h3 id="wrapped-title" class="text-2xl font-black text-[#b8ff2c]">全片單圖鑑</h3>
+                </div>
+                <span id="wrapped-badge" class="px-3 py-1 rounded-full border border-[#b8ff2c] text-[#b8ff2c] text-xs font-bold">鐵粉</span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <div class="whitespace-nowrap">
+                  <span id="wrapped-count" class="text-3xl font-black text-[#b8ff2c]">0</span>
+                  <span id="wrapped-total" class="text-sm text-neutral-400">/ 26</span>
+                </div>
+                <div class="flex-1 h-2.5 bg-neutral-800 rounded-full overflow-hidden">
+                  <div id="wrapped-bar" class="wrapped-progress h-full rounded-full" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div id="wrapped-grid" class="grid grid-cols-5 gap-2"></div>
+
+              <div class="flex items-center justify-between pt-2 border-t border-neutral-800 text-[11px] text-neutral-500">
+                <span class="font-bold text-neutral-300">Ghibli Wrapped</span>
+                <span>依年代排序 · 未看作品反灰</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 所有導演觀看分布 -->
+        <div class="bg-[#f6f2e8] rounded-2xl border border-[#e5e1d5] p-5 space-y-4">
+          <h3 class="font-serif-title text-lg font-medium">所有導演觀看分布</h3>
+          <div id="director-stats" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 作品年表（含短篇／館內映像，共 37 部） -->
+    <section id="timeline-section" class="panel p-4 sm:p-6">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+        <div>
+          <h2 class="font-serif-title text-xl sm:text-2xl font-medium">03 / 作品年表</h2>
+          <p class="text-xs text-[#7b8579] mt-1">從早期作品到近年新作依年份回顧，此處額外納入 11 部短篇／館內映像。</p>
+        </div>
+        <span id="timeline-count" class="text-xs text-[#7b8579]">共 37 部</span>
+      </div>
+      <div class="timeline" id="timeline-items"></div>
+    </section>
+  </main>
+
+  <footer class="text-center text-[11px] text-[#7b8579] py-8">
+    GHIBLI UNIVERSE · A personal collection, made with wonder.
+  </footer>
+
+  <!-- 加入作品 dialog 彈窗 -->
+  <dialog id="addMovieModal">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <div class="eyebrow">ADD WORK</div>
+        <h3 class="font-serif-title text-xl font-medium">加入吉卜力作品</h3>
+      </div>
+      <button id="btn-close-add-movie" type="button" class="btn-soft px-3 py-1 rounded-full text-xs">關閉</button>
+    </div>
+    <form id="add-movie-form" class="space-y-3 text-sm">
+      <div>
+        <label class="block text-xs text-[#7b8579] mb-1">中文片名 *</label>
+        <input name="title" required placeholder="例如：自訂作品片名" class="w-full px-3.5 py-2 rounded-xl border border-[#e5e1d5] bg-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-[#7b8579] mb-1">英文片名</label>
+        <input name="en" placeholder="例如：English Title" class="w-full px-3.5 py-2 rounded-xl border border-[#e5e1d5] bg-white" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs text-[#7b8579] mb-1">年份 *</label>
+          <input name="year" type="number" min="1960" max="2035" value="2024" required class="w-full px-3.5 py-2 rounded-xl border border-[#e5e1d5] bg-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-[#7b8579] mb-1">作品分類 *</label>
+          <select name="kind" class="w-full px-3.5 py-2 rounded-xl border border-[#e5e1d5] bg-white">
+            <option value="長篇動畫">長篇動畫</option>
+            <option value="其他影像作品">其他影像作品</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs text-[#7b8579] mb-1">導演 *</label>
+        <input name="director" required value="宮崎駿" placeholder="例如：宮崎駿" class="w-full px-3.5 py-2 rounded-xl border border-[#e5e1d5] bg-white" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btn-cancel-add-movie" type="button" class="btn-ghost px-4 py-2 rounded-full text-xs">取消</button>
+        <button type="submit" class="btn-moss px-4 py-2 rounded-full text-xs font-medium">確認加入</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 非阻塞提示訊息 Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-[#34483b] text-[#fffdf7] text-sm px-4 py-2 rounded-full shadow-lg"></div>
+
+  <script>
+    const STORAGE_KEY = 'ghibli_persona_v6';
+    const RUNTIME_POSTERS = {};
+
+    // 內建 26 部吉卜力作品（已移除短篇／館內映像，嚴格依年代排序）
+    const DEFAULT_MOVIES = [
+      { id: 1, title: '風之谷', en: 'Nausicaä of the Valley of the Wind', year: 1984, director: '宮崎駿', kind: '長篇動畫', img: 'IMG_7329.jpeg', c1: '#2d5a4c', c2: '#89b399', tags: { fantasy: 3, eco: 3, adventure: 3, daily: 0, tear: 1 } },
+      { id: 2, title: '天空之城', en: 'Castle in the Sky', year: 1986, director: '宮崎駿', kind: '長篇動畫', img: 'IMG_7330.jpeg', c1: '#1e4b7a', c2: '#7ab3d9', tags: { fantasy: 3, eco: 2, adventure: 3, daily: 0, tear: 1 } },
+      { id: 3, title: '龍貓', en: 'My Neighbor Totoro', year: 1988, director: '宮崎駿', kind: '長篇動畫', img: 'IMG_7324.jpeg', c1: '#3d6e4f', c2: '#a8cf91', tags: { fantasy: 2, eco: 2, adventure: 1, daily: 3, tear: 1 } },
+      { id: 4, title: '螢火蟲之墓', en: 'Grave of the Fireflies', year: 1988, director: '高畑勳', kind: '長篇動畫', img: 'IMG_7336.jpeg', c1: '#4a2c2a', c2: '#c97b5d', tags: { fantasy: 0, eco: 0, adventure: 0, daily: 2, tear: 3 } },
+      { id: 5, title: '魔女宅急便', en: "Kiki's Delivery Service", year: 1989, director: '宮崎駿', kind: '長篇動畫', img: 'IMG_7325.jpeg', c1: '#8b3a3a', c2: '#e2a37a', tags: { fantasy: 2, eco: 0, adventure: 2, daily: 3, tear: 1 } },
+      { id: 6, title: '兒時的點點滴滴', en: 'Only Yesterday', year: 1991, director: '高畑勳', kind: '長篇動畫', img: 'IMG_7331.jpeg', c1: '#7c5333', c2: '#e0b98d', tags: { fantasy: 0, eco: 1, adventure: 0, daily: 3, tear: 2 } },
+      { id: 7, title: '紅豬', en: 'Porco Rosso', year: 1992, director: '宮崎駿', kind: '長篇動畫', img: 'IMG_7326.jpeg', c1: '#8c2d2d', c2: '#d98a6c', tags: { fantasy: 1, eco: 0, adventure: 3, daily: 1, tear: 1 } },
+      { id: 8, title: '海潮之聲', en: 'Ocean Waves', year: 1993, director: '望月智充', kind: '長篇動畫', img: 'IMG_7327.jpeg', c1: '#2b5876', c2: '#7fa8c4', tags: { fantasy: 0, eco: 0, adventure: 0, daily: 3, tear: 1 } },
+      { id: 9, title: '平成狸合戰', en: 'Pom Poko', year: 1994, director: '高畑勳', kind: '長篇動畫', img: 'IMG_7328.jpeg', c1: '#3e5c3e', c2: '#b0a668', tags: { fantasy: 2, eco: 3, adventure: 1, daily: 2, tear: 2 } },
+      { id: 10, title: '心之谷', en: 'Whisper of the Heart', year: 1995, director: '近藤喜文', kind: '長篇動畫', img: 'IMG_7318.jpeg', c1: '#3a4f7a', c2: '#d9a79c', tags: { fantasy: 1, eco: 0, adventure: 1, daily: 3, tear: 2 } },
+      { id: 27, title: 'On Your Mark', en: 'On Your Mark', year: 1995, director: '宮崎駿', kind: '其他影像作品', img: 'IMG_7332.jpeg', c1: '#35495e', c2: '#89a5b8', tags: { fantasy: 2, eco: 1, adventure: 3, daily: 0, tear: 1 } },
+      { id: 11, title: '魔法公主', en: 'Princess Mononoke', year: 1997, director: '宮崎駿', kind: '長篇動畫', img: 'IMG_7319.jpeg', c1: '#1f3b2c', c2: '#7d8c68', tags: { fantasy: 3, eco: 3, adventure: 3, daily: 0, tear: 2 } },
+      { id: 12, title: '隔壁的山田君', en: 'My Neighbors the Yamadas', year: 1999, director: '高畑勳', kind: '長篇動畫', img: 'IMG_7320.jpeg', c1: '#6e7f63', c2: '#e3d8b8', tags: { fantasy: 0, eco: 0, adventure: 0, daily: 3, tear: 1 } },
+      { id: 13, title: '神隱少女', en: 'Spirited Away', year: 2001, director: '宮崎駿', kind: '長篇動畫', img: 'IMG_7310.jpeg', c1: '#7a2021', c2: '#e08e5a', tags: { fantasy: 3, eco: 1, adventure: 3, daily: 1, tear: 2 } },
+      { id: 14, title: '貓的報恩', en: 'The Cat Returns', year: 2002, director: '森田宏幸', kind: '長篇動畫', img: 'IMG_7322.jpeg', c1: '#2e4a62', c2: '#8fb4c9', tags: { fantasy: 3, eco: 0, adventure: 2, daily: 2, tear: 0 } },
+      { id: 15, title: '霍爾的移動城堡', en: "Howl's Moving Castle", year: 2004, director: '宮崎駿', kind: '長篇動畫', img: 'IMG_7323.jpeg', c1: '#293e52', c2: '#8fa9bf', tags: { fantasy: 3, eco: 0, adventure: 3, daily: 1, tear: 2 } },
+      { id: 16, title: '地海戰記', en: 'Tales from Earthsea', year: 2006, director: '宮崎吾朗', kind: '長篇動畫', img: 'IMG_7311.jpeg', c1: '#3b3347', c2: '#9a8c98', tags: { fantasy: 3, eco: 1, adventure: 2, daily: 0, tear: 1 } },
+      { id: 17, title: '崖上的波妞', en: 'Ponyo', year: 2008, director: '宮崎駿', kind: '長篇動畫', img: 'IMG_7312.jpeg', c1: '#1b6ca8', c2: '#f2786d', tags: { fantasy: 3, eco: 2, adventure: 2, daily: 2, tear: 1 } },
+      { id: 18, title: '借物少女艾莉緹', en: 'The Secret World of Arrietty', year: 2010, director: '米林宏昌', kind: '長篇動畫', img: 'IMG_7313.jpeg', c1: '#2f5e3e', c2: '#c97a7e', tags: { fantasy: 2, eco: 2, adventure: 2, daily: 2, tear: 2 } },
+      { id: 19, title: '來自紅花坂', en: 'From Up on Poppy Hill', year: 2011, director: '宮崎吾朗', kind: '長篇動畫', img: 'IMG_7314.jpeg', c1: '#6e3f32', c2: '#d4a373', tags: { fantasy: 0, eco: 0, adventure: 1, daily: 3, tear: 1 } },
+      { id: 20, title: '風起', en: 'The Wind Rises', year: 2013, director: '宮崎駿', kind: '長篇動畫', img: 'IMG_7315.jpeg', c1: '#2c699a', c2: '#9fd3e8', tags: { fantasy: 1, eco: 0, adventure: 2, daily: 2, tear: 3 } },
+      { id: 21, title: '輝耀姬物語', en: 'The Tale of the Princess Kaguya', year: 2013, director: '高畑勳', kind: '長篇動畫', img: 'IMG_7316.jpeg', c1: '#8c5e58', c2: '#f2d0a4', tags: { fantasy: 2, eco: 2, adventure: 0, daily: 2, tear: 3 } },
+      { id: 22, title: '回憶中的瑪妮', en: 'When Marnie Was There', year: 2014, director: '米林宏昌', kind: '長篇動畫', img: 'IMG_7317.jpeg', c1: '#254e6b', c2: '#d9c5a0', tags: { fantasy: 2, eco: 1, adventure: 1, daily: 2, tear: 3 } },
+      { id: 23, title: '紅海龜', en: 'The Red Turtle', year: 2016, director: '麥可·度德威特', kind: '長篇動畫', img: 'IMG_7333.jpeg', c1: '#1d4e56', c2: '#6fa89c', tags: { fantasy: 2, eco: 3, adventure: 1, daily: 1, tear: 2 } },
+      { id: 24, title: '安雅與魔女', en: 'Earwig and the Witch', year: 2020, director: '宮崎吾朗', kind: '長篇動畫', img: 'IMG_7334.jpeg', c1: '#4a3552', c2: '#b3889e', tags: { fantasy: 3, eco: 0, adventure: 1, daily: 2, tear: 0 } },
+      { id: 25, title: '蒼鷺與少年', en: 'The Boy and the Heron', year: 2023, director: '宮崎駿', kind: '長篇動畫', img: 'IMG_7335.jpeg', c1: '#1f364d', c2: '#7a9ab8', tags: { fantasy: 3, eco: 1, adventure: 2, daily: 1, tear: 2 } },
+    ];
+
+    // 僅供「03 / 作品年表」額外顯示的 11 部短篇／館內映像（不計入主互動片單 26 部）
+    const TIMELINE_SHORTS = [
+      { year: 2001, title: '捕鯨記', en: 'The Whale Hunt', director: '宮崎駿', kind: '短篇／館內映像' },
+      { year: 2001, title: '小狗克羅的大散步', en: "Koro's Big Day Out", director: '宮崎駿', kind: '短篇／館內映像' },
+      { year: 2002, title: '吉卜力工作室短篇集 episode 2', en: 'The Ghiblies Episode 2', director: '百瀨義行', kind: '短篇／館內映像' },
+      { year: 2002, title: '梅與小貓巴士', en: 'Mei and the Baby Cat Bus', director: '宮崎駿', kind: '短篇／館內映像' },
+      { year: 2002, title: '空想的飛行機械們', en: 'Imaginary Flying Machines', director: '宮崎駿', kind: '短篇／館內映像' },
+      { year: 2006, title: '尋找棲身之所', en: 'House Hunting', director: '宮崎駿', kind: '短篇／館內映像' },
+      { year: 2006, title: '水蜘蛛紋紋', en: 'Mon Mon the Water Spider', director: '宮崎駿', kind: '短篇／館內映像' },
+      { year: 2006, title: '買下星星的日子', en: 'The Day I Bought a Star', director: '宮崎駿', kind: '短篇／館內映像' },
+      { year: 2010, title: '麵團與蛋姬', en: 'Mr. Dough and the Egg Princess', director: '宮崎駿', kind: '短篇／館內映像' },
+      { year: 2011, title: '尋寶', en: 'Treasure Hunting', director: '宮崎駿', kind: '短篇／館內映像' },
+      { year: 2018, title: '毛毛蟲波羅', en: 'Boro the Caterpillar', director: '宮崎駿', kind: '短篇／館內映像' },
+    ];
+
+    const PERSONAS = [
+      { key: 'adventure', title: '飛越雲端的自由派', sub: '宮崎駿冒險靈魂', desc: '你內心住著一股嚮往天空與遠方的衝動，比起安於現狀，你更相信乘風而起、親眼見證廣闊世界的力量。' },
+      { key: 'fantasy', title: '走進異世界的浪漫家', sub: '奇幻魔法系靈魂', desc: '你對不可思議的世界充滿好奇，總能在日常縫隙裡看見神明、精靈與魔法存在的痕跡。' },
+      { key: 'daily', title: '住在森林裡的治癒旅人', sub: '溫柔日常系靈魂', desc: '你最珍惜那些看似平凡卻閃閃發光的瞬間：剛烤好的麵包、夏日的微風、以及心靈默默長大的時刻。' },
+      { key: 'eco', title: '傾聽自然的守護者', sub: '山林生態系靈魂', desc: '你擁有一顆敏銳而溫柔的心，懂得敬畏自然與生命，總是在喧囂世界中尋找與萬物共存的平衡。' },
+      { key: 'tear', title: '對現實溫柔的觀察家', sub: '高畑勳寫實系靈魂', desc: '你不逃避現實的遺憾與離別，反而能從最深沉的情感裡淬鍊出勇氣與溫柔，淚點低但內心非常堅韌。' },
+    ];
+
+    let movies = [...DEFAULT_MOVIES].sort((a, b) => a.year - b.year || a.id - b.id);
+
+    const state = {
+      watched: new Set(),
+      fav: new Set(),
+      want: new Set(),
+      filterDirector: 'all',
+      filterStatus: 'all',
+      filterKind: '',
+      search: '',
+      cardTab: 'personality',
+      wrappedScope: 'all',
+      showPosters: true,
+    };
+
+    // HTML 特殊字元跳脫工具
+    function escapeHtml(str) {
+      return String(str == null ? '' : str).replace(/[&<>"']/g, function (s) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s];
+      });
+    }
+
+    // 取得目前所有作品的不重複導演清單
+    function getDirectors() {
+      return [...new Set(movies.map(m => m.director))];
+    }
+
+    // 解析海報圖片來源（優先序：批次載入 DataURL > 內嵌 Base64 > 本機 images/）
+    function getPosterSrc(movie) {
+      if (!state.showPosters || !movie.img) return '';
+      if (RUNTIME_POSTERS[movie.img]) return RUNTIME_POSTERS[movie.img];
+      const embedded = window.EMBEDDED_POSTERS;
+      if (embedded && (embedded[String(movie.id)] || embedded[movie.img])) {
+        return embedded[String(movie.id)] || embedded[movie.img];
+      }
+      return 'images/' + movie.img;
+    }
+
+    // 從 localStorage 讀取紀錄（相容舊版 key 與 seen/fav 欄位）
+    function loadState() {
+      try {
+        const raw =
+          localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('ghibli_persona_v5') ||
+          localStorage.getItem('ghibli_persona_v4') ||
+          localStorage.getItem('ghibli_persona_v3');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.customMovies) && parsed.customMovies.length > 0) {
+          const byId = new Map(DEFAULT_MOVIES.map(m => [m.id, m]));
+          parsed.customMovies.forEach(cm => {
+            if (cm && cm.id && cm.title && cm.year && cm.director) {
+              byId.set(Number(cm.id), {
+                id: Number(cm.id),
+                title: String(cm.title),
+                en: String(cm.en || cm.title),
+                year: Number(cm.year),
+                director: String(cm.director),
+                kind: String(cm.kind || '長篇動畫'),
+                img: String(cm.img || ''),
+                c1: String(cm.c1 || '#4a6b53'),
+                c2: String(cm.c2 || '#a9b99c'),
+                tags: cm.tags || { fantasy: 2, eco: 1, adventure: 2, daily: 2, tear: 1 },
+                custom: true,
+              });
+            }
+          });
+          movies = [...byId.values()].sort((a, b) => a.year - b.year || a.id - b.id);
+        }
+        const validIds = new Set(movies.map(m => m.id));
+        const wList = Array.isArray(parsed.watched) ? parsed.watched : Array.isArray(parsed.seen) ? parsed.seen : [];
+        state.watched = new Set(wList.map(Number).filter(id => validIds.has(id)));
+        state.fav = new Set((Array.isArray(parsed.fav) ? parsed.fav : []).map(Number).filter(id => validIds.has(id)));
+        state.want = new Set((Array.isArray(parsed.want) ? parsed.want : []).map(Number).filter(id => validIds.has(id)));
+      } catch (err) {
+        console.warn('讀取紀錄失敗，將使用預設狀態：', err);
+      }
+    }
+
+    // 儲存目前狀態至 localStorage
+    function saveState() {
+      try {
+        const customMovies = movies.filter(m => m.custom);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          watched: [...state.watched],
+          fav: [...state.fav],
+          want: [...state.want],
+          customMovies,
+        }));
+      } catch (err) {
+        console.warn('儲存紀錄失敗：', err);
+      }
+    }
+
+    // 輕量 Toast 通知
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2400);
+    }
+
+    // 渲染導演篩選列
+    function renderDirectorFilters() {
+      const container = document.getElementById('director-filter');
+      const dirs = getDirectors();
+      if (state.filterDirector !== 'all' && !dirs.includes(state.filterDirector)) {
+        state.filterDirector = 'all';
+      }
+      const allBtn = `<button type="button" data-director="all" class="dir-btn chip px-3 py-1.5 rounded-full transition ${state.filterDirector === 'all' ? 'active font-medium' : ''}">全部導演</button>`;
+      const dirBtns = dirs.map(d => {
+        const activeClass = state.filterDirector === d ? 'active font-medium' : '';
+        return `<button type="button" data-director="${escapeHtml(d)}" class="dir-btn chip px-3 py-1.5 rounded-full transition ${activeClass}">${escapeHtml(d)}</button>`;
+      }).join('');
+      container.innerHTML = `<span class="text-[#7b8579] mr-1">導演：</span>${allBtn}${dirBtns}`;
+    }
+
+    // 篩選作品列表
+    function getFilteredMovies() {
+      const q = state.search.toLowerCase();
+      return movies.filter(m => {
+        if (state.filterDirector !== 'all' && m.director !== state.filterDirector) return false;
+        if (state.filterKind && m.kind !== state.filterKind) return false;
+        if (state.filterStatus === 'watched' && !state.watched.has(m.id)) return false;
+        if (state.filterStatus === 'fav' && !state.fav.has(m.id)) return false;
+        if (state.filterStatus === 'want' && !state.want.has(m.id)) return false;
+        if (state.filterStatus === 'unwatched' && state.watched.has(m.id)) return false;
+        if (q && !`${m.title} ${m.en} ${m.director} ${m.kind} ${m.year}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    // 渲染作品卡片網格
+    function renderGrid() {
+      const list = getFilteredMovies();
+      document.getElementById('grid-count').textContent = `顯示 ${list.length} / ${movies.length} 部`;
+
+      const loadedCount = movies.filter(m => {
+        if (!m.img) return false;
+        if (RUNTIME_POSTERS[m.img]) return true;
+        return Boolean(window.EMBEDDED_POSTERS && (window.EMBEDDED_POSTERS[String(m.id)] || window.EMBEDDED_POSTERS[m.img]));
+      }).length;
+
+      document.getElementById('poster-mode-badge').textContent = !state.showPosters
+        ? '色票模式'
+        : loadedCount > 0
+          ? `已載入 ${loadedCount}/${movies.length} 張海報`
+          : '色票備援（可批次載入海報）';
+
+      const grid = document.getElementById('movie-grid');
+      if (list.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center py-10 text-sm text-[#7b8579]">找不到符合篩選條件的作品。</div>';
+        return;
+      }
+
+      grid.innerHTML = list.map(m => {
+        const isWatched = state.watched.has(m.id);
+        const isFav = state.fav.has(m.id);
+        const isWant = state.want.has(m.id);
+        const ringClass = isFav ? 'ring-2 ring-[#c5a66b]' : isWatched ? 'ring-2 ring-[#617c65]' : 'border border-[#e5e1d5]';
+        const src = getPosterSrc(m);
+        const imgTag = src
+          ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(m.title)}" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()" />`
+          : '';
+        const checkMark = isWatched
+          ? '<div class="absolute bottom-2 right-2 w-6 h-6 rounded-full bg-[#617c65] text-white text-xs flex items-center justify-center font-bold shadow">✓</div>'
+          : '';
+
+        return `
+          <div class="poster-card relative rounded-2xl overflow-hidden cursor-pointer shadow-sm ${ringClass}"
+               data-action="toggle-watch" data-id="${m.id}"
+               style="background: linear-gradient(155deg, ${m.c1} 0%, ${m.c2} 100%);">
+            ${imgTag}
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent p-3 flex flex-col justify-between text-white">
+              <div class="flex items-start justify-between gap-1">
+                <div class="flex flex-wrap items-center gap-1">
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-black/50 backdrop-blur-sm">${m.year}</span>
+                  <span class="text-[9px] px-1.5 py-0.5 rounded bg-white/20 backdrop-blur-sm">${escapeHtml(m.kind)}</span>
+                </div>
+                <div class="flex gap-1 shrink-0">
+                  <button type="button" data-action="toggle-want" data-id="${m.id}" title="待看"
+                    class="w-6 h-6 rounded-full flex items-center justify-center text-xs ${isWant ? 'bg-sky-500 text-white' : 'bg-black/50 text-white/85 hover:bg-black/70'}">🔖</button>
+                  <button type="button" data-action="toggle-fav" data-id="${m.id}" title="最愛"
+                    class="w-6 h-6 rounded-full flex items-center justify-center text-xs ${isFav ? 'bg-[#c5a66b] text-white' : 'bg-black/50 text-white/85 hover:bg-black/70'}">★</button>
+                </div>
+              </div>
+              <div class="pr-6">
+                <h3 class="font-serif-title font-bold text-sm sm:text-base leading-snug drop-shadow">${escapeHtml(m.title)}</h3>
+                <p class="text-[10px] text-white/80 leading-tight line-clamp-1">${escapeHtml(m.en)}</p>
+                <p class="text-[11px] text-white/85 mt-0.5">${escapeHtml(m.director)}</p>
+              </div>
+            </div>
+            ${checkMark}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 計算人格類型 DNA 與本命導演
+    function calcAnalysis() {
+      const watchedMovies = movies.filter(m => state.watched.has(m.id));
+      const dna = { fantasy: 0, eco: 0, adventure: 0, daily: 0, tear: 0 };
+      const dirScore = {};
+      watchedMovies.forEach(m => {
+        const w = state.fav.has(m.id) ? 2 : 1;
+        Object.keys(dna).forEach(k => {
+          dna[k] += ((m.tags && m.tags[k]) ? m.tags[k] : 0) * w;
+        });
+        dirScore[m.director] = (dirScore[m.director] || 0) + w;
+      });
+      const sortedDna = Object.entries(dna).sort((a, b) => b[1] - a[1]);
+      const topKey = sortedDna.length > 0 ? sortedDna[0][0] : 'fantasy';
+      const persona = PERSONAS.find(p => p.key === topKey) || PERSONAS[0];
+      const sortedDir = Object.entries(dirScore).sort((a, b) => b[1] - a[1]);
+      const topDirector = sortedDir.length > 0 ? sortedDir[0][0] : '—';
+      return { watchedMovies, dna, persona, topDirector };
+    }
+
+    // 渲染分析結果、Wrapped 圖鑑與導演分布統計
+    function renderResult() {
+      const wCount = state.watched.size;
+      const fCount = state.fav.size;
+      const totalCount = movies.length;
+      const totalRate = Math.round((wCount / Math.max(totalCount, 1)) * 100);
+      const { watchedMovies, dna, persona, topDirector } = calcAnalysis();
+
+      document.getElementById('header-watched').textContent = wCount;
+      document.getElementById('header-total').textContent = totalCount;
+      document.getElementById('header-fav').textContent = fCount;
+
+      // 更新上方「你的吉卜力旅程」統計卡片
+      document.getElementById('journey-watched').textContent = wCount;
+      document.getElementById('journey-rate').textContent = `${totalRate}%`;
+      document.getElementById('journey-rate-detail').textContent = `${wCount}部/${totalCount}部`;
+      document.getElementById('journey-fav').textContent = fCount;
+      document.getElementById('journey-director').textContent = wCount > 0 ? topDirector : '—';
+
+      const locked = document.getElementById('result-locked');
+      const unlocked = document.getElementById('result-unlocked');
+      if (wCount < 3) {
+        locked.classList.remove('hidden');
+        unlocked.classList.add('hidden');
+        document.getElementById('remain-count').textContent = 3 - wCount;
+        return;
+      }
+      locked.classList.add('hidden');
+      unlocked.classList.remove('hidden');
+
+      document.getElementById('persona-title').textContent = persona.title;
+      document.getElementById('persona-subtitle').textContent = persona.sub;
+      document.getElementById('persona-desc').textContent = persona.desc;
+      document.getElementById('persona-rate').textContent = `${totalRate}%`;
+      document.getElementById('persona-rate-detail').textContent = `${wCount}部/${totalCount}部`;
+      document.getElementById('persona-director').textContent = topDirector;
+      document.getElementById('persona-counts').textContent = `${wCount} 部 / ★ ${fCount} 部`;
+
+      const favMovies = movies.filter(m => state.fav.has(m.id));
+      const repList = favMovies.length > 0 ? favMovies.slice(0, 6) : watchedMovies.slice(0, 4);
+      document.getElementById('persona-favs').innerHTML = repList.map(m =>
+        `<span class="px-2.5 py-1 rounded-full text-xs font-medium text-white" style="background:${m.c1}">${state.fav.has(m.id) ? '★ ' : ''}${escapeHtml(m.title)}</span>`
+      ).join('');
+
+      const dnaLabels = {
+        fantasy: '奇幻魔法',
+        eco: '自然環保',
+        adventure: '冒險飛行',
+        daily: '治癒日常',
+        tear: '感動淚點',
+      };
+      const maxDna = Math.max(...Object.values(dna), 1);
+      document.getElementById('persona-dna').innerHTML = Object.entries(dnaLabels).map(([k, label]) => {
+        const pct = Math.round((dna[k] / maxDna) * 100);
+        return `
+          <div class="flex items-center gap-2 text-xs">
+            <span class="w-16 text-[#68776b]">${label}</span>
+            <div class="flex-1 h-2 bg-[#edf0e8] rounded-full overflow-hidden">
+              <div class="h-full bg-[#a9b99c] rounded-full" style="width:${pct}%"></div>
+            </div>
+            <span class="w-8 text-right font-medium text-[#617c65]">${pct}%</span>
+          </div>
+        `;
+      }).join('');
+
+      const scopeList = state.wrappedScope === 'miyazaki'
+        ? movies.filter(m => m.director === '宮崎駿')
+        : movies;
+      const scopeWatched = scopeList.filter(m => state.watched.has(m.id)).length;
+      const scopePct = Math.round((scopeWatched / Math.max(scopeList.length, 1)) * 100);
+      document.getElementById('wrapped-title').textContent = state.wrappedScope === 'miyazaki' ? '宮崎駿全集' : '全片單圖鑑';
+      document.getElementById('wrapped-count').textContent = scopeWatched;
+      document.getElementById('wrapped-total').textContent = `/ ${scopeList.length}`;
+      document.getElementById('wrapped-bar').style.width = `${scopePct}%`;
+      document.getElementById('wrapped-badge').textContent =
+        scopePct >= 90 ? '資深殿堂' : scopePct >= 65 ? '鐵粉' : scopePct >= 35 ? '吉卜力粉' : '初探旅人';
+
+      const wGrid = document.getElementById('wrapped-grid');
+      wGrid.className = state.wrappedScope === 'miyazaki' ? 'grid grid-cols-4 gap-2' : 'grid grid-cols-5 gap-1.5';
+      wGrid.innerHTML = scopeList.map(m => {
+        const ok = state.watched.has(m.id);
+        const src = getPosterSrc(m);
+        const imgTag = src
+          ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(m.title)}" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()" />`
+          : '';
+        return `
+          <div class="relative rounded-lg overflow-hidden p-1.5 flex items-end aspect-[2/3] text-white ${ok ? '' : 'unwatched-gray'}"
+               style="background: linear-gradient(155deg, ${m.c1} 0%, ${m.c2} 100%);">
+            ${imgTag}
+            <span class="relative z-10 text-[9px] leading-tight font-bold drop-shadow line-clamp-2">${escapeHtml(m.title)}</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('director-stats').innerHTML = getDirectors().map(d => {
+        const all = movies.filter(m => m.director === d);
+        const done = all.filter(m => state.watched.has(m.id)).length;
+        const pct = Math.round((done / Math.max(all.length, 1)) * 100);
+        return `
+          <div class="bg-[#fffdf7] border border-[#e5e1d5] rounded-xl p-3 space-y-1.5">
+            <div class="flex justify-between text-xs font-medium">
+              <span>${escapeHtml(d)}</span>
+              <span class="text-[#617c65]">${pct}% <span class="text-[#7b8579] font-normal">(${done}部/${all.length}部)</span></span>
+            </div>
+            <div class="h-1.5 bg-[#edf0e8] rounded-full overflow-hidden">
+              <div class="h-full bg-[#a9b99c] rounded-full" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 渲染「03 / 作品年表」（合併主片單 + 自訂作品 + 11 部短篇／館內映像）
+    function renderTimeline() {
+      const container = document.getElementById('timeline-items');
+      const allTimelineItems = [...movies, ...TIMELINE_SHORTS].sort((a, b) => a.year - b.year);
+      document.getElementById('timeline-count').textContent = `共 ${allTimelineItems.length} 部`;
+
+      container.innerHTML = allTimelineItems.map(item => {
+        const isShort = item.kind === '短篇／館內映像';
+        const badgeClass = isShort
+          ? 'bg-[#f5ead5] text-[#8b6b32] border border-[#e6d5b2]'
+          : item.kind === '其他影像作品'
+            ? 'bg-[#e6edf2] text-[#415b6d] border border-[#cddbe5]'
+            : 'bg-[#e8eee3] text-[#3e6346] border border-[#d2dcc9]';
+        return `
+          <div class="timeline-event ${isShort ? 'is-short' : ''}">
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+              <b class="text-[#617c65] font-semibold">${item.year}</b>
+              <span class="font-medium text-[#34483b]">${escapeHtml(item.title)}</span>
+              <span class="text-xs text-[#7b8579]">${escapeHtml(item.en)}</span>
+              <span class="text-xs text-[#68776b]">· ${escapeHtml(item.director)}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full ${badgeClass}">${escapeHtml(item.kind)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderDirectorFilters();
+      renderGrid();
+      renderResult();
+      renderTimeline();
+    }
+
+    function renderAll() {
+      renderDirectorFilters();
+      renderGrid();
+      renderResult();
+    }
+
+    // 加入作品 dialog 彈窗控制
+    const addModal = document.getElementById('addMovieModal');
+    function openAddModal() {
+      if (typeof addModal.showModal === 'function') {
+        addModal.showModal();
+      } else {
+        addModal.setAttribute('open', 'open');
+      }
+    }
+    function closeAddModal() {
+      if (typeof addModal.close === 'function') {
+        addModal.close();
+      } else {
+        addModal.removeAttribute('open');
+      }
+    }
+    document.getElementById('btn-open-add-movie').addEventListener('click', openAddModal);
+    document.getElementById('btn-close-add-movie').addEventListener('click', closeAddModal);
+    document.getElementById('btn-cancel-add-movie').addEventListener('click', closeAddModal);
+    addModal.addEventListener('click', (e) => {
+      if (e.target === addModal) closeAddModal();
+    });
+
+    document.getElementById('add-movie-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const title = String(fd.get('title') || '').trim();
+      const en = String(fd.get('en') || '').trim() || title;
+      const year = Number(fd.get('year'));
+      const kind = String(fd.get('kind') || '長篇動畫');
+      const director = String(fd.get('director') || '').trim();
+      if (!title || !year || !director) {
+        showToast('請填寫完整的片名、年份與導演');
+        return;
+      }
+
+      const maxId = movies.reduce((acc, m) => Math.max(acc, m.id), 100);
+      const newMovie = {
+        id: Math.max(maxId + 1, 1000 + movies.length),
+        title,
+        en,
+        year,
+        director,
+        kind,
+        img: '',
+        c1: '#4a6b53',
+        c2: '#a9b99c',
+        tags: { fantasy: 2, eco: 1, adventure: 2, daily: 2, tear: 1 },
+        custom: true,
+      };
+      movies = [...movies, newMovie].sort((a, b) => a.year - b.year || a.id - b.id);
+      saveState();
+      renderAll();
+      e.target.reset();
+      closeAddModal();
+      showToast(`已加入「${title}」（${year}）`);
+    });
+
+    // 批次載入本機／手機海報
+    document.getElementById('input-local-posters').addEventListener('change', (e) => {
+      const files = [...(e.target.files || [])];
+      if (!files.length) return;
+      let done = 0;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          RUNTIME_POSTERS[file.name] = reader.result;
+          done += 1;
+          if (done === files.length) {
+            renderAll();
+            showToast(`已載入 ${files.length} 張海報`);
+          }
+        };
+        reader.onerror = () => {
+          done += 1;
+          if (done === files.length) {
+            renderAll();
+            showToast('部分海報讀取失敗');
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = '';
+    });
+
+    // 匯出 Excel 相容 CSV（含 UTF-8 BOM 防亂碼）
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const rows = [
+        ['年份', '作品', '英文片名', '導演', '分類', '已看', '最愛', '待看'],
+        ...movies.map(m => [
+          m.year,
+          m.title,
+          m.en,
+          m.director,
+          m.kind,
+          state.watched.has(m.id) ? '是' : '否',
+          state.fav.has(m.id) ? '是' : '否',
+          state.want.has(m.id) ? '是' : '否',
+        ])
+      ];
+      const csv = '\ufeff' + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '我的吉卜力觀影清單.csv';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('已匯出 Excel 相容 CSV 清單');
+    });
+
+    // 匯出 JSON 備份
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const payload = {
+        watched: [...state.watched],
+        fav: [...state.fav],
+        want: [...state.want],
+        customMovies: movies.filter(m => m.custom),
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ghibli-progress.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('已匯出 JSON 備份');
+    });
+
+    // 匯入 JSON 紀錄（相容 watched/fav/want、seen/fav 及 customMovies）
+    document.getElementById('input-import-json').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const watchedRaw = Array.isArray(parsed.watched)
+            ? parsed.watched
+            : Array.isArray(parsed.seen)
+              ? parsed.seen
+              : null;
+          if (!watchedRaw) {
+            showToast('JSON 格式不符（缺少 watched 或 seen 欄位）');
+            return;
+          }
+          if (Array.isArray(parsed.customMovies)) {
+            const byId = new Map(DEFAULT_MOVIES.map(m => [m.id, m]));
+            parsed.customMovies.forEach(cm => {
+              if (cm && cm.id && cm.title && cm.year && cm.director) {
+                byId.set(Number(cm.id), {
+                  ...cm,
+                  id: Number(cm.id),
+                  year: Number(cm.year),
+                  custom: true,
+                });
+              }
+            });
+            movies = [...byId.values()].sort((a, b) => a.year - b.year || a.id - b.id);
+          }
+          const validIds = new Set(movies.map(m => m.id));
+          state.watched = new Set(watchedRaw.map(Number).filter(id => validIds.has(id)));
+          state.fav = new Set((Array.isArray(parsed.fav) ? parsed.fav : []).map(Number).filter(id => validIds.has(id)));
+          state.want = new Set((Array.isArray(parsed.want) ? parsed.want : []).map(Number).filter(id => validIds.has(id)));
+          saveState();
+          renderAll();
+          showToast(`已成功匯入 ${state.watched.size} 部觀看紀錄`);
+        } catch (err) {
+          console.error('匯入 JSON 失敗：', err);
+          showToast('無法解析 JSON 檔案');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // 全域點擊代理事件
+    document.addEventListener('click', (e) => {
+      const actionEl = e.target.closest('[data-action]');
+      if (actionEl) {
+        const id = Number(actionEl.dataset.id);
+        const action = actionEl.dataset.action;
+        if (action === 'toggle-fav') {
+          if (state.fav.has(id)) {
+            state.fav.delete(id);
+          } else {
+            state.fav.add(id);
+            state.watched.add(id);
+            state.want.delete(id);
+          }
+        } else if (action === 'toggle-want') {
+          if (state.want.has(id)) {
+            state.want.delete(id);
+          } else {
+            state.want.add(id);
+            state.watched.delete(id);
+            state.fav.delete(id);
+          }
+        } else if (action === 'toggle-watch') {
+          if (state.watched.has(id)) {
+            state.watched.delete(id);
+            state.fav.delete(id);
+          } else {
+            state.watched.add(id);
+            state.want.delete(id);
+          }
+        }
+        saveState();
+        renderAll();
+        return;
+      }
+
+      const statusBtn = e.target.closest('.status-btn');
+      if (statusBtn) {
+        state.filterStatus = statusBtn.dataset.status;
+        document.querySelectorAll('.status-btn').forEach(b => {
+          b.className = `status-btn chip px-3 py-1.5 rounded-full transition ${b === statusBtn ? 'active font-medium' : ''}`;
+        });
+        renderGrid();
+        return;
+      }
+
+      const dirBtn = e.target.closest('.dir-btn');
+      if (dirBtn) {
+        state.filterDirector = dirBtn.dataset.director;
+        renderDirectorFilters();
+        renderGrid();
+        return;
+      }
+
+      const tabBtn = e.target.closest('.card-tab-btn');
+      if (tabBtn) {
+        state.cardTab = tabBtn.dataset.cardTab;
+        document.querySelectorAll('.card-tab-btn').forEach(b => {
+          b.className = `card-tab-btn px-4 py-1.5 rounded-full transition ${b === tabBtn ? 'bg-[#617c65] text-white font-medium' : 'text-[#34483b]'}`;
+        });
+        document.getElementById('panel-personality').classList.toggle('hidden', state.cardTab !== 'personality');
+        document.getElementById('panel-wrapped').classList.toggle('hidden', state.cardTab !== 'wrapped');
+        return;
+      }
+
+      const scopeBtn = e.target.closest('.wrapped-scope-btn');
+      if (scopeBtn) {
+        state.wrappedScope = scopeBtn.dataset.wrappedScope;
+        document.querySelectorAll('.wrapped-scope-btn').forEach(b => {
+          b.className = `wrapped-scope-btn px-3.5 py-1.5 rounded-full ${b === scopeBtn ? 'bg-[#121212] text-[#b8ff2c] font-medium' : 'bg-white border border-[#e5e1d5]'}`;
+        });
+        renderResult();
+      }
+    });
+
+    document.getElementById('kind-filter').addEventListener('change', (e) => {
+      state.filterKind = e.target.value;
+      renderGrid();
+    });
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      state.search = e.target.value.trim();
+      renderGrid();
+    });
+
+    document.getElementById('btn-toggle-poster').addEventListener('click', (e) => {
+      state.showPosters = !state.showPosters;
+      e.target.textContent = `海報圖：${state.showPosters ? '開' : '關'}`;
+      renderGrid();
+      renderResult();
+    });
+
+    document.getElementById('btn-select-all').addEventListener('click', () => {
+      movies.forEach(m => {
+        state.watched.add(m.id);
+        state.want.delete(m.id);
+      });
+      saveState();
+      renderAll();
+      showToast(`已全選 ${movies.length} 部作品`);
+    });
+
+    document.getElementById('btn-clear-all').addEventListener('click', () => {
+      state.watched.clear();
+      state.fav.clear();
+      state.want.clear();
+      saveState();
+      renderAll();
+      showToast('已清空重選');
+    });
+
+    document.getElementById('btn-jump-result').addEventListener('click', () => {
+      document.getElementById('result-section').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // 複製分享文案（相容 iFrame 環境）
+    document.getElementById('btn-copy-text').addEventListener('click', () => {
+      const { persona, topDirector } = calcAnalysis();
+      const text = `我測出來的吉卜力靈魂是「${persona.title}」🌿\n已看過 ${state.watched.size}/${movies.length} 部，本命導演：${topDirector}！\n#吉卜力人格測試`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製分享文案');
+      } catch (err) {
+        showToast('複製失敗，請手動選取');
+      }
+      document.body.removeChild(ta);
+    });
+
+    // 下載目前圖卡 PNG（使用 html2canvas）
+    document.getElementById('btn-download-card').addEventListener('click', async () => {
+      const targetId = state.cardTab === 'wrapped' ? 'export-wrapped' : 'export-personality';
+      const el = document.getElementById(targetId);
+      const btn = document.getElementById('btn-download-card');
+      btn.disabled = true;
+      btn.textContent = '產生圖片中...';
+      try {
+        const canvas = await html2canvas(el, { scale: 2, backgroundColor: null, useCORS: true });
+        const link = document.createElement('a');
+        link.download = state.cardTab === 'wrapped' ? 'Ghibli_Wrapped_全片單圖鑑.png' : '吉卜力人格卡片.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('圖卡下載完成！');
+      } catch (err) {
+        console.error('匯出 PNG 失敗：', err);
+        showToast('圖片匯出失敗（若為本機開檔受限，可先切「海報圖：關」再試）');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📥 下載目前圖卡 (PNG)';
+      }
+    });
+
+
+    // ========== 免登入同步碼機制（UTF-8 安全 Base64 + ?sync= 網址） ==========
+    function buildSyncPayload() {
+      return {
+        app: 'ghibli-universe',
+        v: 1,
+        watched: [...state.watched],
+        fav: [...state.fav],
+        want: [...state.want],
+        customMovies: movies.filter(m => m.custom),
+      };
+    }
+
+    function encodeSyncCode(payload) {
+      const jsonStr = JSON.stringify(payload);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeSyncCode(code) {
+      const base64 = code.trim().replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+      const binary = atob(padded);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      const jsonStr = new TextDecoder().decode(bytes);
+      return JSON.parse(jsonStr);
+    }
+
+    function applySyncPayload(parsed, sourceLabel) {
+      if (!parsed || typeof parsed !== 'object') {
+        showToast(`${sourceLabel}格式不正確`);
+        return false;
+      }
+      const watchedRaw = Array.isArray(parsed.watched)
+        ? parsed.watched
+        : Array.isArray(parsed.seen)
+          ? parsed.seen
+          : null;
+      if (!watchedRaw) {
+        showToast(`${sourceLabel}缺少 watched 紀錄欄位`);
+        return false;
+      }
+      const ok = window.confirm(
+        `偵測到${sourceLabel}（已看 ${watchedRaw.length} 部）。確定要覆蓋目前的本機紀錄嗎？`
+      );
+      if (!ok) {
+        showToast('已取消載入同步碼');
+        return false;
+      }
+      if (Array.isArray(parsed.customMovies)) {
+        const byId = new Map(DEFAULT_MOVIES.map(m => [m.id, m]));
+        parsed.customMovies.forEach(cm => {
+          if (cm && cm.id && cm.title && cm.year && cm.director) {
+            byId.set(Number(cm.id), {
+              ...cm,
+              id: Number(cm.id),
+              year: Number(cm.year),
+              custom: true,
+            });
+          }
+        });
+        movies = [...byId.values()].sort((a, b) => a.year - b.year || a.id - b.id);
+      }
+      const validIds = new Set(movies.map(m => m.id));
+      state.watched = new Set(watchedRaw.map(Number).filter(id => validIds.has(id)));
+      state.fav = new Set((Array.isArray(parsed.fav) ? parsed.fav : []).map(Number).filter(id => validIds.has(id)));
+      state.want = new Set((Array.isArray(parsed.want) ? parsed.want : []).map(Number).filter(id => validIds.has(id)));
+      saveState();
+      renderAll();
+      showToast(`已從${sourceLabel}還原 ${state.watched.size} 部觀看紀錄`);
+      return true;
+    }
+
+    function copyTextSafe(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(okMsg);
+        }).catch(() => {
+          fallbackCopy(text, okMsg);
+        });
+      } else {
+        fallbackCopy(text, okMsg);
+      }
+    }
+
+    function fallbackCopy(text, okMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(okMsg);
+      } catch (err) {
+        showToast('複製失敗，請手動選取');
+      }
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById('btn-copy-sync-code').addEventListener('click', () => {
+      const code = encodeSyncCode(buildSyncPayload());
+      copyTextSafe(code, '已複製同步碼！貼到另一台裝置即可還原');
+    });
+
+    document.getElementById('btn-copy-sync-url').addEventListener('click', () => {
+      const code = encodeSyncCode(buildSyncPayload());
+      const url = new URL(window.location.href);
+      url.searchParams.set('sync', code);
+      copyTextSafe(url.toString(), '已複製專屬同步網址！');
+    });
+
+    document.getElementById('btn-apply-sync-code').addEventListener('click', () => {
+      const input = document.getElementById('input-sync-code');
+      const code = input.value.trim();
+      if (!code) {
+        showToast('請先貼上同步碼');
+        return;
+      }
+      try {
+        const parsed = decodeSyncCode(code);
+        if (applySyncPayload(parsed, '同步碼')) {
+          input.value = '';
+        }
+      } catch (err) {
+        showToast('同步碼無效或已損毀');
+      }
+    });
+
+    // 啟動時檢查網址是否帶有 ?sync=
+    function checkUrlSyncOnBoot() {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('sync');
+      if (!code) return;
+      try {
+        const parsed = decodeSyncCode(code);
+        applySyncPayload(parsed, '同步網址');
+      } catch (err) {
+        showToast('網址中的同步碼無法解析');
+      } finally {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('sync');
+        window.history.replaceState({}, '', cleanUrl.toString());
+      }
+    }
+
+    // 初始化渲染
+    loadState();
+    renderAll();
+    checkUrlSyncOnBoot();
+  </script>
+</body>
+</html>
